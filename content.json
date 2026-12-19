@@ -24,7 +24,6 @@
       "type": "callout",
       "id": "summary",
       "eyebrow": "Decision summary",
-      
       "tone": "info",
       "lead": "Proposal status:",
       "text": "Ready for team review. Grounded in read-only inspection of `thefuturebegins/enterprise` (`origin/dev` at `a08d5fd`); no code or database changes have been implemented yet."
@@ -55,8 +54,8 @@
         ],
         [
           "Keys & code folder paths",
-          "Keep `feature.key` prefixed; derive paths from `platformSpaceKey`, `moduleSlug`, and `slug`",
-          "Zero `codePaths[]` pointers, zero 1,394-file RBAC blast radius, zero key collisions"
+          "Keep `feature.key` prefixed by its module; use pure `camelCase` for `module.key`, the feature part of `feature.key`, permission keys, and code folders, with `-` reserved strictly as the structural delimiter; derive paths from `platformSpaceKey`, `moduleKey`, and `feature.key.split('-')[1]`",
+          "One canonical identifier per module and per feature (no `slug`), zero `codePaths[]` pointers, zero case conversion, zero key collisions"
         ],
         [
           "Customer Success catalog",
@@ -85,7 +84,7 @@
         {
           "id": "core-features",
           "label": "Core.features",
-          "detail": "parentId tree, slug, hasOwnPermissions, docs",
+          "detail": "parentId tree, camelCase key, hasOwnPermissions, docs",
           "kind": "accent"
         },
         {
@@ -101,7 +100,7 @@
         {
           "id": "code-folders",
           "label": "Repo feature folders",
-          "detail": "modules/{space}/{module}/features/{slug}/"
+          "detail": "modules/{space}/{moduleKey}/features/{featurePart}/"
         },
         {
           "id": "cs-catalog",
@@ -128,7 +127,7 @@
         {
           "from": "core-features",
           "to": "code-folders",
-          "label": "derived by slug + CI"
+          "label": "derived from key + CI"
         },
         {
           "from": "core-features",
@@ -143,7 +142,7 @@
       "nav": false,
       "paragraphs": [
         "Platform `modules` and `features` move from per-tenant copies (`databaseTarget: \"account\"`) into Core (`databaseTarget: \"core\"`), reusing the `master-catalog.ts` pattern already established for `Core.models`. Tenant-specific additions such as customer modules (`provision-customer-module.ts`, e.g. a customer's `scenes` module) and runtime-generated model screens remain scoped by `accountKey` so tenant overrides take precedence without duplicating the platform catalog across every database.",
-        "Field ownership is split explicitly so code migrations and non-developer catalog edits never overwrite each other: migrations own structural and RBAC fields (`key`, `slug`, `moduleKey`, `parentId`, `hasOwnPermissions`, `moduleType`), while the future Enterprise Admin UI owns product and documentation fields (`description`, `longDescription`, `lifecycleStatus`, `visibility`, `commercialType`, `docsUrl`, `figmaUrl`, `owner`)."
+        "Field ownership is split explicitly so code migrations and non-developer catalog edits never overwrite each other: migrations own structural and RBAC fields (`key`, `moduleKey`, `parentId`, `hasOwnPermissions`, `moduleType`), while the future Enterprise Admin UI owns product and documentation fields (`description`, `longDescription`, `lifecycleStatus`, `visibility`, `commercialType`, `docsUrl`, `figmaUrl`, `owner`)."
       ]
     },
     {
@@ -160,6 +159,12 @@
       ],
       "rows": [
         [
+          "`key`",
+          "string (existing, unique), pure `camelCase` matching `/^[a-z][a-zA-Z0-9]*$/`",
+          "Migration",
+          "The single canonical module identifier (e.g. `sales`, `customerSuccess`); matches the module folder name. No `slug`"
+        ],
+        [
           "`moduleType`",
           "lookup (`feature` | `industry` | `system` | `customer`)",
           "Migration",
@@ -170,12 +175,6 @@
           "enum (`product` | `add-on` | `platform` | `internal`)",
           "Admin UI",
           "Marks sellable products without bending dependency rules"
-        ],
-        [
-          "`slug`",
-          "string (kebab-case, unique)",
-          "Migration",
-          "Matches module folder name (e.g. `customer-success`)"
         ],
         [
           "`lifecycleStatus`",
@@ -202,7 +201,7 @@
       "toc": false,
       "nav": false,
       "paragraphs": [
-        "`modules/PLATFORM_SPACES.md` already defines the `features` space as Feature Modules / Products. Standardizing `moduleType` for dependency rules while adding `commercialType` lets every sellable module (`sales`, `marketing`, `finance`, `customer-success`, or future industry modules) act directly as the product record without colliding with the tenant Sales CRM `products` model."
+        "`modules/PLATFORM_SPACES.md` already defines the `features` space as Feature Modules / Products. Standardizing `moduleType` for dependency rules while adding `commercialType` lets every sellable module (`sales`, `marketing`, `finance`, `customerSuccess`, or future industry modules) act directly as the product record without colliding with the tenant Sales CRM `products` model."
       ]
     },
     {
@@ -219,15 +218,9 @@
       "rows": [
         [
           "`key`",
-          "string (unique, existing `<moduleKey>-<name>`)",
+          "string (unique), `<moduleKey>-<featurePart>`, both parts pure `camelCase` (e.g. `sales-leadScoring`)",
           "Migration",
-          "Immutable RBAC identifier; never stripped or renamed"
-        ],
-        [
-          "`slug`",
-          "string (unprefixed kebab-case, unique per module)",
-          "Migration",
-          "Drives derived code path and clean URLs"
+          "The single canonical feature identifier and RBAC identifier; exactly one `-` delimiter, so `feature.key.split('-')` yields `[moduleKey, featurePart]`, and `featurePart` names the code folder. No `slug`"
         ],
         [
           "`parentId` / `parentFeatureKey`",
@@ -287,7 +280,7 @@
       "eyebrow": "Examples",
       "title": "Concrete record examples",
       "paragraphs": [
-        "Below is how the Sales product module, a permissioned parent feature (`sales-leads`), a child feature inheriting permissions (`sales-lead-scoring`), and the Customer Success linkage look under this model."
+        "Below is how the Sales product module, a permissioned parent feature (`sales-leads`), a child feature inheriting permissions (`sales-leadScoring`), and the Customer Success linkage look under this model."
       ]
     },
     {
@@ -297,7 +290,7 @@
       "text": "**1. Product module (Core.modules)**",
       "filename": "Core.modules · sales",
       "language": "json",
-      "code": "{\n  \"key\": \"sales\",\n  \"slug\": \"sales\",\n  \"name\": \"Sales\",\n  \"platformSpaceKey\": \"features\",\n  \"moduleType\": \"feature\",\n  \"commercialType\": \"product\",\n  \"lifecycleStatus\": \"live\",\n  \"visibility\": \"customer\",\n  \"description\": \"CRM, pipeline, quoting, forecasting, and sales operations.\"\n}"
+      "code": "{\n  \"key\": \"sales\",\n  \"name\": \"Sales\",\n  \"platformSpaceKey\": \"features\",\n  \"moduleType\": \"feature\",\n  \"commercialType\": \"product\",\n  \"lifecycleStatus\": \"live\",\n  \"visibility\": \"customer\",\n  \"description\": \"CRM, pipeline, quoting, forecasting, and sales operations.\"\n}"
     },
     {
       "type": "code",
@@ -306,7 +299,7 @@
       "text": "**2. Parent feature with own RBAC (Core.features)**",
       "filename": "Core.features · sales-leads",
       "language": "json",
-      "code": "{\n  \"key\": \"sales-leads\",\n  \"slug\": \"leads\",\n  \"name\": \"Leads\",\n  \"moduleKey\": \"sales\",\n  \"parentId\": null,\n  \"hasOwnPermissions\": true,\n  \"lifecycleStatus\": \"live\",\n  \"visibility\": \"customer\",\n  \"description\": \"Lead capture, qualification, sources, tags, and lifecycle tracking.\"\n}",
+      "code": "{\n  \"key\": \"sales-leads\",\n  \"name\": \"Leads\",\n  \"moduleKey\": \"sales\",\n  \"parentId\": null,\n  \"hasOwnPermissions\": true,\n  \"lifecycleStatus\": \"live\",\n  \"visibility\": \"customer\",\n  \"description\": \"Lead capture, qualification, sources, tags, and lifecycle tracking.\"\n}",
       "caption": "Keeps `sales-leads-view`, `sales-leads-create`, `sales-leads-edit`, and `sales-leads-delete` unchanged across all 1,394 code references and existing tenant `rolePermissionSelections`. Derived code path is `modules/modules/features/sales/features/leads/` (optional when a feature is purely model-driven CRUD)."
     },
     {
@@ -314,19 +307,19 @@
       "toc": false,
       "nav": false,
       "text": "**3. Child feature inheriting permissions (Core.features)**",
-      "filename": "Core.features · sales-lead-scoring",
+      "filename": "Core.features · sales-leadScoring",
       "language": "json",
-      "code": "{\n  \"key\": \"sales-lead-scoring\",\n  \"slug\": \"lead-scoring\",\n  \"name\": \"Lead Scoring\",\n  \"moduleKey\": \"sales\",\n  \"parentId\": \"<sales-leads-id>\",\n  \"parentFeatureKey\": \"sales-leads\",\n  \"hasOwnPermissions\": false,\n  \"lifecycleStatus\": \"live\",\n  \"visibility\": \"customer\",\n  \"description\": \"Automated scoring rules and grade calculation across leads.\"\n}",
-      "caption": "Generates no extra RBAC checkboxes today (inherits `sales-leads-*`), and derives its code path directly to `modules/modules/features/sales/features/lead-scoring/`. Flipping `hasOwnPermissions` to `true` later grants it independent RBAC without changing tables or keys."
+      "code": "{\n  \"key\": \"sales-leadScoring\",\n  \"name\": \"Lead Scoring\",\n  \"moduleKey\": \"sales\",\n  \"parentId\": \"<sales-leads-id>\",\n  \"parentFeatureKey\": \"sales-leads\",\n  \"hasOwnPermissions\": false,\n  \"lifecycleStatus\": \"live\",\n  \"visibility\": \"customer\",\n  \"description\": \"Automated scoring rules and grade calculation across leads.\"\n}",
+      "caption": "Generates no extra RBAC checkboxes today (inherits `sales-leads-*`), and derives its code path directly to `modules/modules/features/sales/features/leadScoring/`. Flipping `hasOwnPermissions` to `true` later grants it independent RBAC without changing tables or keys."
     },
     {
       "type": "code",
       "toc": false,
       "nav": false,
       "text": "**4. Customer Success linkage (productModules & productFeatures)**",
-      "filename": "customer-success-linkage",
+      "filename": "customerSuccess-linkage",
       "language": "typescript",
-      "code": "// Enterprise ingest tenant (dogfooded Customer Success)\nproductModules:  { key: \"sales\",        coreModuleKey: \"sales\" }\nproductFeatures: { key: \"lead-scoring\", coreFeatureKey: \"sales-lead-scoring\" }\n\n// Customer tenants using Enterprise CS for their own SaaS products\nproductModules:  { key: \"acme-core\",    coreModuleKey: null }\nproductFeatures: { key: \"acme-billing\", coreFeatureKey: null }"
+      "code": "// Enterprise ingest tenant (dogfooded Customer Success)\nproductModules:  { key: \"sales\",        coreModuleKey: \"sales\" }\nproductFeatures: { key: \"leadScoring\",   coreFeatureKey: \"sales-leadScoring\" }\n\n// Customer tenants using Enterprise CS for their own SaaS products\nproductModules:  { key: \"acme-core\",    coreModuleKey: null }\nproductFeatures: { key: \"acme-billing\", coreFeatureKey: null }"
     },
     {
       "type": "text",
@@ -334,86 +327,130 @@
       "eyebrow": "Code alignment",
       "title": "Code folder alignment & CI rules",
       "paragraphs": [
-        "Instead of storing `codePaths[]` pointers that drift over time, code paths are derived strictly from three keys on the record: `modules/modules/{platformSpaceKey}/{moduleSlug}/features/{feature.slug}/`. Keeping `feature.key` prefixed avoids 5 immediate key collisions (`accounts`, `components`, `employees`, `segments`, `settings`), 3 module-key collisions (`settings`, `forms`, `notifications`), and tenant RBAC rewrites."
-      ]
-    },
-    {
-      "type": "list",
-      "toc": false,
-      "nav": false,
-      "style": "bullet",
-      "items": [
-        "CI Rule 1: Every folder under `modules/modules/{space}/{module}/features/<dir>/` must match a `Core.features` record with that `moduleKey` and `slug === <dir>`.",
-        "CI Rule 2: A `Core.features` record does not require a code folder if it is purely data-model or UI driven—no empty boilerplate folders.",
-        "CI Rule 3: `feature.slug` must be unprefixed kebab-case, unique within its module, and never repeat `moduleSlug`."
+        "Keys, permission keys, and code folders all use pure `camelCase`, and `-` is reserved strictly as the structural segment delimiter:"
       ]
     },
     {
       "type": "table",
       "toc": false,
       "nav": false,
-      "text": "**Prefixed code folders to rename (14 of 139)**",
-      "caption": "125 of 139 folders are already unprefixed; renaming these 14 (plus camelCase `workflowStatusPipelines`) completes full convention alignment.",
+      "text": "**Naming convention**",
+      "columns": [
+        "Identifier",
+        "Format",
+        "Example"
+      ],
+      "rows": [
+        [
+          "`Core.modules.key`",
+          "pure `camelCase` `/^[a-z][a-zA-Z0-9]*$/`",
+          "`sales`, `marketing`, `customerSuccess`, `ai`"
+        ],
+        [
+          "`Core.features.key`",
+          "`<moduleKey>-<featurePart>` (exactly one `-`)",
+          "`sales-leadScoring`, `sales-repEmailTemplates`, `sales-leads`, `customerSuccess-productUsage`"
+        ],
+        [
+          "`permissions.key`",
+          "`<moduleKey>-<featurePart>-<action>` (exactly two `-`)",
+          "`sales-leadScoring-view`"
+        ],
+        [
+          "Code folder",
+          "`modules/modules/{platformSpaceKey}/{moduleKey}/features/{featurePart}/`",
+          "`sales-leadScoring` → `modules/modules/features/sales/features/leadScoring/`"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "toc": false,
+      "nav": false,
+      "paragraphs": [
+        "Instead of storing `codePaths[]` pointers that drift over time, or keeping a separate `slug`, code paths are derived strictly from the keys: `modules/modules/{platformSpaceKey}/{moduleKey}/features/{featurePart}/`, where `featurePart` is literally `feature.key.split('-')[1]` (strip `<moduleKey>-`, with no `toKebabCase` and no slug lookup). Examples: `sales-leadScoring` → `modules/modules/features/sales/features/leadScoring/`; `customerSuccess-productUsage` → `modules/modules/features/customerSuccess/features/productUsage/`; `sales-leads` → `modules/modules/features/sales/features/leads/`.",
+        "Keeping the module prefix on `feature.key` avoids 5 immediate key collisions (`accounts`, `components`, `employees`, `segments`, `settings`) and 3 module-key collisions (`settings`, `forms`, `notifications`). Because existing kebab-case keys with hyphens inside the feature segment are normalized to camelCase, the alignment phase includes a one-time migration of those keys and their permission references (1,394 code files reference `feature.key`).",
+        "Because we are standardizing on pure `camelCase` everywhere (not kebab-case), the folder and key alignment phase renames all existing kebab-case module folders (e.g. `customer-success/` → `customerSuccess/`) and kebab-case or hyphen-prefixed feature folders (the 138 kebab-case folders, including the 14 hyphen-prefixed ones) to pure `camelCase` matching `featurePart`. It also normalizes the non-conforming `feature.key` values (the 6 unprefixed keys, 3 non-hyphenated keys, and any keys with hyphens inside the feature segment) so every key and folder conforms strictly."
+      ]
+    },
+    {
+      "type": "list",
+      "toc": false,
+      "nav": false,
+      "style": "number",
+      "items": [
+        "CI Rule 1: `module.key` is pure `camelCase`, matching `/^[a-z][a-zA-Z0-9]*$/` (no hyphens).",
+        "CI Rule 2: `feature.key` is exactly `<moduleKey>-<featurePart>` with exactly one `-`, and both parts match `/^[a-z][a-zA-Z0-9]*$/`, so `feature.key.split('-')` losslessly yields `[moduleKey, featurePart]`.",
+        "CI Rule 3: `permission.key` is exactly `<moduleKey>-<featurePart>-<action>` with exactly two `-`, and each segment matches `/^[a-z][a-zA-Z0-9]*$/` (e.g. `sales-leadScoring-view`).",
+        "CI Rule 4: Every folder under `modules/modules/{platformSpaceKey}/{moduleKey}/features/<dir>/` matches exactly one `Core.features` record whose `moduleKey` is the module folder and whose `featurePart` (`feature.key.split('-')[1]`) equals `<dir>`, with zero orphan folders. A `Core.features` record does not require a folder if it is purely data-model or UI driven."
+      ]
+    },
+    {
+      "type": "table",
+      "toc": false,
+      "nav": false,
+      "text": "**Hyphen-prefixed feature folders (14 of 139), renamed to camelCase `featurePart`**",
+      "caption": "These 14 are part of the 138 kebab-case feature folders. The remaining 124 kebab-case folders (e.g. `lead-scoring/` → `leadScoring/`) are converted the same way; `workflowStatusPipelines` is already pure camelCase. Kebab-case module folders (e.g. `customer-success/` → `customerSuccess/`) are renamed to match `module.key`.",
       "columns": [
         "Current path",
         "Target path"
       ],
       "rows": [
         [
-          "`features/billing/features/billing-catalog`",
-          "`billing/features/catalog`"
+          "`modules/modules/features/billing/features/billing-catalog`",
+          "`modules/modules/features/billing/features/catalog/`"
         ],
         [
-          "`features/marketing/features/marketing-analytics`",
-          "`marketing/features/analytics`"
+          "`modules/modules/features/marketing/features/marketing-analytics`",
+          "`modules/modules/features/marketing/features/analytics/`"
         ],
         [
-          "`features/marketing/features/marketing-credits`",
-          "`marketing/features/credits`"
+          "`modules/modules/features/marketing/features/marketing-credits`",
+          "`modules/modules/features/marketing/features/credits/`"
         ],
         [
-          "`features/marketing/features/marketing-email-analytics`",
-          "`marketing/features/email-analytics`"
+          "`modules/modules/features/marketing/features/marketing-email-analytics`",
+          "`modules/modules/features/marketing/features/emailAnalytics/`"
         ],
         [
-          "`features/sales/features/sales-activities`",
-          "`sales/features/activities`"
+          "`modules/modules/features/sales/features/sales-activities`",
+          "`modules/modules/features/sales/features/activities/`"
         ],
         [
-          "`features/sales/features/sales-forecasting-analytics`",
-          "`sales/features/forecasting-analytics`"
+          "`modules/modules/features/sales/features/sales-forecasting-analytics`",
+          "`modules/modules/features/sales/features/forecastingAnalytics/`"
         ],
         [
-          "`features/sales/features/sales-pipelines`",
-          "`sales/features/pipelines`"
+          "`modules/modules/features/sales/features/sales-pipelines`",
+          "`modules/modules/features/sales/features/pipelines/`"
         ],
         [
-          "`features/sales/features/sales-projection`",
-          "`sales/features/projection`"
+          "`modules/modules/features/sales/features/sales-projection`",
+          "`modules/modules/features/sales/features/projection/`"
         ],
         [
-          "`features/sales/features/sales-reports`",
-          "`sales/features/reports`"
+          "`modules/modules/features/sales/features/sales-reports`",
+          "`modules/modules/features/sales/features/reports/`"
         ],
         [
-          "`system/cache/features/cache-admin`",
-          "`cache/features/admin`"
+          "`modules/modules/system/cache/features/cache-admin`",
+          "`modules/modules/system/cache/features/admin/`"
         ],
         [
-          "`system/cache/features/cache-definitions`",
-          "`cache/features/definitions`"
+          "`modules/modules/system/cache/features/cache-definitions`",
+          "`modules/modules/system/cache/features/definitions/`"
         ],
         [
-          "`system/cache/features/cache-runtime`",
-          "`cache/features/runtime`"
+          "`modules/modules/system/cache/features/cache-runtime`",
+          "`modules/modules/system/cache/features/runtime/`"
         ],
         [
-          "`system/system/features/system-api-routes`",
-          "`system/features/api-routes`"
+          "`modules/modules/system/system/features/system-api-routes`",
+          "`modules/modules/system/system/features/apiRoutes/`"
         ],
         [
-          "`system/workflow/features/workflow-engine`",
-          "`workflow/features/engine`"
+          "`modules/modules/system/workflow/features/workflow-engine`",
+          "`modules/modules/system/workflow/features/engine/`"
         ]
       ]
     },
@@ -423,7 +460,7 @@
       "eyebrow": "Boundaries",
       "title": "System vs. product module cleanup",
       "paragraphs": [
-        "The architectural boundary is straightforward: `system` owns generic engines, transport providers, and cross-cutting primitives (`send-email`, `agent-runtime`, `vendor-sync-engine`, `reporting`, `workflow-engine`, `authorization`, `cache`), while `features` product modules own domain workflows and customer-facing concepts. Shared engines that customers expect on product sheets (such as reporting, workflows, or CSV import) stay in `system` and surface via `visibility: \"customer\"` or `surfaceInModules[]`."
+        "The architectural boundary is straightforward: `system` owns generic engines, transport providers, and cross-cutting primitives (`sendEmail`, `agentRuntime`, `vendorSyncEngine`, `reporting`, `workflowEngine`, `authorization`, `cache`), while `features` product modules own domain workflows and customer-facing concepts. Shared engines that customers expect on product sheets (such as reporting, workflows, or CSV import) stay in `system` and surface via `visibility: \"customer\"` or `surfaceInModules[]`."
       ]
     },
     {
@@ -438,28 +475,28 @@
       "rows": [
         [
           "`communications`",
-          "`campaigns`, `campaignEmails`, `emailTemplates`, `emailSnapshots`, `segments`, `email-analytics`, `referrals`, `conversations`, `email-drafts`",
+          "`campaigns`, `campaignEmails`, `emailTemplates`, `emailSnapshots`, `segments`, `emailAnalytics`, `referrals`, `conversations`, `emailDrafts`",
           "Split Marketing campaign/segment/template features into `marketing` (eliminating `segments` duplication) and CRM workflows into `sales`; leave email transport, sending domains, compliance, Gmail, and Slack providers in `system/communications`."
         ],
         [
           "`ui`",
           "`ui-supportTickets`",
-          "Move to `customer-service` or `customer-success`."
+          "Move to `customerService` or `customerSuccess`."
         ],
         [
           "`ai`",
-          "`support-ticket-automation` (and review `agent-training`)",
-          "Move support ticket automation to `customer-service`; keep `agent-runtime`, `text-completion`, and `image-generation` in `system/ai`."
+          "`supportTicketAutomation` (and review `agentTraining`)",
+          "Move support ticket automation to `customerService`; keep `agentRuntime`, `textCompletion`, and `imageGeneration` in `system/ai`."
         ],
         [
           "`integrations`",
-          "`scene-processing`",
+          "`sceneProcessing`",
           "Move out of `system/integrations` to the customer or industry module that owns it."
         ],
         [
           "`notifications`",
-          "`task-reminders`",
-          "Move domain reminder logic to product modules; keep `send-notification` and `notification-scheduling` in `system/notifications`."
+          "`taskReminders`",
+          "Move domain reminder logic to product modules; keep `sendNotification` and `notificationScheduling` in `system/notifications`."
         ],
         [
           "`intelligence` & `identity`",
@@ -484,11 +521,11 @@
         },
         {
           "title": "Phase 3 — Convention alignment & CI guardrails",
-          "detail": "Backfill `Core.features` records for every existing code feature folder, rename the 14 hyphen-prefixed code folders (plus `workflowStatusPipelines`) to clean unprefixed kebab-case slugs, and enable the CI check enforcing `modules/modules/{space}/{moduleSlug}/features/{slug}/`."
+          "detail": "Backfill `Core.features` records for every existing code feature folder. Rename all kebab-case module folders to pure `camelCase` matching `module.key` (e.g. `customer-success/` → `customerSuccess/`), and rename the 138 kebab-case feature folders (including the 14 hyphen-prefixed ones) to pure `camelCase` matching `featurePart`. Normalize non-conforming `feature.key` values (6 unprefixed keys, 3 non-hyphenated keys, and keys with hyphens inside the feature segment) and their permission keys to `<moduleKey>-<featurePart>` / `<moduleKey>-<featurePart>-<action>`, updating code and tenant `rolePermissionSelections`. Drop `slug`. Then enable the CI checks enforcing pure `camelCase`, single-hyphen feature keys, two-hyphen permission keys, and `modules/modules/{platformSpaceKey}/{moduleKey}/features/{featurePart}/` with zero orphan folders."
         },
         {
           "title": "Phase 4 — System vs. product module cleanup",
-          "detail": "Move or split misplaced product features out of `system` (`communications` campaigns/segments/referrals, `ui-supportTickets`, `ai/support-ticket-automation`, `integrations/scene-processing`, `notifications/task-reminders`) into their owning product or customer modules."
+          "detail": "Move or split misplaced product features out of `system` (`communications` campaigns/segments/referrals, `ui-supportTickets`, `ai/supportTicketAutomation`, `integrations/sceneProcessing`, `notifications/taskReminders`) into their owning product or customer modules."
         },
         {
           "title": "Phase 5 — Enterprise Admin UI, CS sync & Notion retirement",
