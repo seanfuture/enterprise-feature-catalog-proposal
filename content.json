@@ -1,1006 +1,508 @@
 {
   "site": {
-    "title": "Example design review",
-    "brand": "Team · Design review",
-    "description": "Example gallery built from presentation-gallery-template.",
+    "title": "Enterprise DB as Master of Record: Products, Modules & Features",
+    "brand": "Enterprise · Proposal",
+    "description": "Architectural proposal for moving Enterprise's product, module, and feature catalog into the Core database, aligning repo feature folders by convention, cleaning up system module boundaries, and retiring Notion.",
     "toc": true,
-    "toc_title": "Contents",
+    "toc_title": "Sections",
     "theme": {
       "mode": "light",
       "accent": "#1f4fff"
     },
-    "nav": [
-      {
-        "label": "Contents",
-        "href": "#toc"
-      },
-      {
-        "label": "Numbers",
-        "href": "#numbers"
-      },
-      {
-        "label": "Charts",
-        "href": "#charts"
-      },
-      {
-        "label": "Options",
-        "href": "#options"
-      },
-      {
-        "label": "FAQ",
-        "href": "#faq"
-      }
-    ],
     "footer": {
-      "left": "Draft for discussion. Not indexed by search engines. All figures on this page are example data.",
-      "right": "Edit content.json to change everything on this page."
+      "left": "Enterprise DB as Master of Record",
+      "right": "Proposal · Dec 2026"
     }
   },
   "sections": [
     {
       "type": "intro",
-      "id": "intro",
-      "eyebrow": "Design review · Example",
-      "title": "Four directions for the new homepage",
-      "text": "Each option below links to its own page. Name what you like by number, such as **the hero from 02 and the pricing from 04**. This demo shows every section type the template supports.",
-      "notes": [
-        {
-          "title": "How to use",
-          "text": "Edit `content.json`, drop images in `assets/`, push. The site rebuilds on its own."
-        },
-        {
-          "title": "Content",
-          "text": "Every block on this page comes from one JSON file."
-        },
-        {
-          "title": "Private by default",
-          "text": "Pages carry noindex and robots.txt blocks crawlers, but anyone with the link can open it."
-        }
-      ]
+      "title": "Enterprise DB as Master of Record: Products, Modules & Features",
+      "text": "Architectural proposal for moving Enterprise's product, module, and feature catalog into the Core database, aligning repo feature folders by convention, cleaning up system module boundaries, and retiring Notion."
     },
     {
       "type": "callout",
-      "id": "about",
+      "id": "summary",
+      "eyebrow": "Decision summary",
+      
       "tone": "info",
-      "lead": "About the numbers:",
-      "compact": true,
-      "eyebrow": "Note",
-      "toc": false,
-      "text": "Every figure, date and vendor on this page is **example data** invented for the demo. Swap in your own."
-    },
-    {
-      "type": "highlights",
-      "id": "start",
-      "eyebrow": "Start here",
-      "nav": "Start here",
-      "title": "Two worth discussing first",
-      "items": [
-        {
-          "ref": "01",
-          "title": "Option A",
-          "text": "The safest base: thin rules, line-art graphics, blue accent.",
-          "href": "#item-01"
-        },
-        {
-          "ref": "03",
-          "title": "Option C",
-          "text": "Dark and premium. Tests a moodier brand.",
-          "href": "#item-03"
-        }
-      ]
-    },
-    {
-      "type": "metrics",
-      "id": "numbers",
-      "eyebrow": "Key numbers",
-      "title": "Headline numbers",
-      "text": "Example data: four KPI cards. Tone colors a value.",
-      "items": [
-        {
-          "label": "Options reviewed",
-          "value": "4",
-          "detail": "Two light, one dark, one mixed"
-        },
-        {
-          "label": "Page weight",
-          "value": "212 KB",
-          "detail": "Down from 1.4 MB on the current site",
-          "tone": "success"
-        },
-        {
-          "label": "Open questions",
-          "value": "6",
-          "detail": "Three need a decision this week",
-          "tone": "warning"
-        },
-        {
-          "label": "Est. build time",
-          "value": "3 wk",
-          "detail": "For the chosen direction"
-        }
-      ]
-    },
-    {
-      "type": "callout",
-      "id": "callouts",
-      "eyebrow": "Callouts",
-      "title": "Callouts and alerts",
-      "text": "Four tones: info, success, warning and danger. Use `lead` for the bold opening phrase.",
-      "tone": "success",
-      "lead": "Success:",
-      "toc": true
+      "lead": "Proposal status:",
+      "text": "Ready for team review. Grounded in read-only inspection of `thefuturebegins/enterprise` (`origin/dev` at `a08d5fd`); no code or database changes have been implemented yet."
     },
     {
       "type": "table",
-      "id": "vendors",
-      "eyebrow": "Data table",
-      "nav": "Table",
-      "title": "Sortable and filterable table",
-      "text": "Example data. Click a column header to sort. Type to filter rows. Use the dropdown to filter by region. Cells can be links, pills or plain text.",
+      "toc": false,
       "columns": [
-        "Vendor",
-        "Region",
-        {
-          "label": "Monthly price",
-          "align": "end"
-        },
-        {
-          "label": "Uptime",
-          "align": "end"
-        },
-        "Status",
-        "Notes"
+        "Area",
+        "Decision",
+        "Why"
       ],
-      "align": [
-        "start",
-        "start",
-        "end",
-        "end",
-        "start",
-        "start"
-      ],
-      "filter": true,
-      "filters": [
-        "Region"
-      ],
-      "emphasis": [],
       "rows": [
         [
-          {
-            "text": "Northwind Hosting",
-            "href": "https://example.com/northwind"
-          },
-          "US East",
-          "$429",
-          "99.99%",
-          {
-            "text": "Recommended",
-            "tone": "success"
-          },
-          "Setup fee waived"
+          "Commercial products",
+          "Track products directly on `Core.modules` via `moduleType` and `commercialType`",
+          "Matches `PLATFORM_SPACES.md` and avoids colliding with Sales CRM `products`"
         ],
         [
-          "Contoso Rack",
-          "US East",
-          "$499",
-          "99.95%",
-          {
-            "text": "Shortlist",
-            "tone": "info"
-          },
-          "3-year term"
+          "Feature hierarchy & RBAC",
+          "Single `parentId` tree in `Core.features` with `hasOwnPermissions: boolean`",
+          "Hard rule: `true` only if an account admin needs to grant or revoke access independently of the parent"
         ],
         [
-          "Fabrikam Colo",
-          "US West",
-          "$454",
-          "99.90%",
-          {
-            "text": "Shortlist",
-            "tone": "info"
-          },
-          "1-year term"
+          "Core vs. tenant storage",
+          "Live directly in Core with `accountKey`-scoped tenant overrides (matching `Core.models`)",
+          "Eliminates Core-to-tenant sync drift; splits migration-owned keys from UI-owned doc fields"
         ],
         [
-          "Globex Data",
-          "EU",
-          "$610",
-          "99.99%",
-          {
-            "text": "Check power",
-            "tone": "warning"
-          },
-          "Voltage not stated"
+          "Keys & code folder paths",
+          "Keep `feature.key` prefixed; derive paths from `platformSpaceKey`, `moduleSlug`, and `slug`",
+          "Zero `codePaths[]` pointers, zero 1,394-file RBAC blast radius, zero key collisions"
         ],
         [
-          "Initech Cloud",
-          "EU",
-          "$388",
-          "99.50%",
-          {
-            "text": "Rejected",
-            "tone": "danger"
-          },
-          "Uptime below target"
+          "Customer Success catalog",
+          "Keep multi-tenant CS `productFeatures`; link Enterprise's own catalog from Core",
+          "Preserves customer SaaS tracking while removing duplicate maintenance for Enterprise"
         ],
         [
-          "Umbrella Racks",
-          "US West",
-          "$1,009",
-          "99.99%",
-          {
-            "text": "Too large",
-            "tone": "warning"
-          },
-          "Full rack only"
+          "System module boundary",
+          "Keep engines and providers in `system`; move misplaced product features out",
+          "Clean separation enforced by module dependency rules"
         ]
-      ],
-      "caption": "Numeric columns sort as numbers; the $ and % signs are ignored."
-    },
-    {
-      "type": "grid",
-      "id": "charts",
-      "eyebrow": "Charts",
-      "nav": "Charts",
-      "title": "Bar and donut charts",
-      "text": "Example data. Charts are drawn at build time as plain SVG or CSS. No libraries.",
-      "columns": 2,
-      "sections": [
-        {
-          "type": "chart",
-          "kind": "bar",
-          "title": "Average monthly savings",
-          "data": [
-            {
-              "label": "Option A",
-              "value": 38,
-              "display": "$38"
-            },
-            {
-              "label": "Option B",
-              "value": 24,
-              "display": "$24"
-            },
-            {
-              "label": "Option C",
-              "value": 51,
-              "display": "$51"
-            },
-            {
-              "label": "Option D",
-              "value": -6,
-              "display": "-$6"
-            }
-          ],
-          "emphasis": 2,
-          "caption": "kind: bar. emphasis highlights one row."
-        },
-        {
-          "type": "chart",
-          "kind": "donut",
-          "title": "Where the budget goes",
-          "data": [
-            {
-              "label": "Design",
-              "value": 42000
-            },
-            {
-              "label": "Engineering",
-              "value": 88000
-            },
-            {
-              "label": "Content",
-              "value": 18000
-            },
-            {
-              "label": "Hosting",
-              "value": 9000
-            }
-          ],
-          "prefix": "$",
-          "center": "$157k",
-          "caption": "kind: donut (pie)."
-        }
-      ]
-    },
-    {
-      "type": "grid",
-      "id": "charts2",
-      "eyebrow": "Charts",
-      "title": "Column, line and area charts",
-      "text": "Example data.",
-      "columns": 2,
-      "sections": [
-        {
-          "type": "chart",
-          "kind": "column",
-          "title": "Signups per week",
-          "data": [
-            {
-              "label": "W1",
-              "value": 120
-            },
-            {
-              "label": "W2",
-              "value": 180
-            },
-            {
-              "label": "W3",
-              "value": 150
-            },
-            {
-              "label": "W4",
-              "value": 260
-            },
-            {
-              "label": "W5",
-              "value": 310
-            },
-            {
-              "label": "W6",
-              "value": 280
-            }
-          ],
-          "emphasis": 4,
-          "caption": "kind: column."
-        },
-        {
-          "type": "chart",
-          "kind": "line",
-          "title": "Page speed score by option",
-          "x": [
-            "Jan",
-            "Feb",
-            "Mar",
-            "Apr",
-            "May",
-            "Jun"
-          ],
-          "series": [
-            {
-              "name": "Option A",
-              "values": [
-                62,
-                68,
-                74,
-                81,
-                84,
-                90
-              ]
-            },
-            {
-              "name": "Option C",
-              "values": [
-                55,
-                59,
-                70,
-                72,
-                79,
-                86
-              ]
-            }
-          ],
-          "caption": "kind: line, two series."
-        },
-        {
-          "type": "chart",
-          "kind": "area",
-          "title": "Cumulative page views (thousands)",
-          "x": [
-            "Mon",
-            "Tue",
-            "Wed",
-            "Thu",
-            "Fri",
-            "Sat",
-            "Sun"
-          ],
-          "series": [
-            {
-              "name": "Views",
-              "values": [
-                12,
-                31,
-                55,
-                70,
-                98,
-                112,
-                130
-              ]
-            }
-          ],
-          "suffix": "k",
-          "caption": "kind: area."
-        },
-        {
-          "type": "chart",
-          "kind": "column",
-          "title": "Grouped columns",
-          "x": [
-            "Q1",
-            "Q2",
-            "Q3",
-            "Q4"
-          ],
-          "series": [
-            {
-              "name": "2025",
-              "values": [
-                40,
-                55,
-                48,
-                70
-              ]
-            },
-            {
-              "name": "2026",
-              "values": [
-                52,
-                63,
-                71,
-                90
-              ]
-            }
-          ],
-          "caption": "kind: column with several series."
-        }
-      ]
-    },
-    {
-      "type": "matrix",
-      "id": "compare",
-      "eyebrow": "Comparison",
-      "nav": "Comparison",
-      "title": "Which elements each option uses",
-      "text": "Text cells show a value; true shows a dot, false shows a dash.",
-      "item_label": "Option",
-      "columns": [
-        "Mode",
-        "Hero",
-        "Ruled lines",
-        "Isometric art",
-        "Pricing table"
-      ],
-      "rows": [
-        {
-          "number": "01",
-          "item": "Option A",
-          "href": "#item-01",
-          "values": [
-            "Light",
-            "Question headline",
-            true,
-            true,
-            false
-          ]
-        },
-        {
-          "number": "02",
-          "item": "Option B",
-          "href": "#item-02",
-          "values": [
-            "Light",
-            "Full-bleed scene",
-            true,
-            true,
-            true
-          ]
-        },
-        {
-          "number": "03",
-          "item": "Option C",
-          "href": "#item-03",
-          "values": [
-            "Dark",
-            "Centered product UI",
-            true,
-            false,
-            true
-          ]
-        },
-        {
-          "number": "04",
-          "item": "Option D",
-          "href": "#item-04",
-          "values": [
-            "Light",
-            "Split",
-            false,
-            true,
-            false
-          ]
-        }
-      ]
-    },
-    {
-      "type": "cards",
-      "id": "options",
-      "eyebrow": "All options",
-      "nav": "All options",
-      "title": "The four options",
-      "columns": 2,
-      "ratio": "16/10",
-      "cta": "Open",
-      "items": [
-        {
-          "number": "01",
-          "name": "Option A",
-          "note": "Closest to the reference site. Hairline rails and a line-art stack.",
-          "image": "assets/example/option-a.svg",
-          "href": "assets/example/option-a.svg",
-          "accent": "#1f4fff",
-          "tags": [
-            "Light",
-            "Rails",
-            "Line art"
-          ],
-          "links": [
-            {
-              "label": "Live demo",
-              "href": "assets/example/live-demo.html"
-            }
-          ]
-        },
-        {
-          "number": "02",
-          "name": "Option B",
-          "note": "Bold black rules with one orange signal color.",
-          "image": "assets/example/option-b.svg",
-          "href": "assets/example/option-b.svg",
-          "accent": "#ff4f12",
-          "tags": [
-            "Light",
-            "Heavy rules",
-            "Blocks"
-          ]
-        },
-        {
-          "number": "03",
-          "name": "Option C",
-          "note": "Dark, premium, product UI as the hero.",
-          "image": "assets/example/option-c.svg",
-          "href": "assets/example/option-c.svg",
-          "accent": "#0b0d12",
-          "tags": [
-            "Dark",
-            "Glass"
-          ],
-          "links": [
-            {
-              "label": "Mobile view",
-              "href": "assets/example/option-c.svg"
-            }
-          ]
-        },
-        {
-          "number": "04",
-          "name": "Option D",
-          "note": "Tells the product story with a flow graphic.",
-          "image": "assets/example/option-d.svg",
-          "href": "assets/example/option-d.svg",
-          "accent": "#00a35c",
-          "tags": [
-            "Light",
-            "Flow"
-          ]
-        }
-      ]
-    },
-    {
-      "type": "grid",
-      "id": "details",
-      "eyebrow": "Details",
-      "nav": false,
-      "title": "Properties and status rows",
-      "text": "Example data.",
-      "columns": 2,
-      "sections": [
-        {
-          "type": "properties",
-          "title": "Option A at a glance",
-          "items": [
-            {
-              "label": "Mode",
-              "value": "Light"
-            },
-            {
-              "label": "Accent",
-              "value": "#1f4fff"
-            },
-            {
-              "label": "Status",
-              "value": "Recommended",
-              "tone": "success"
-            },
-            {
-              "label": "Owner",
-              "value": "Design team"
-            },
-            {
-              "label": "Risk",
-              "value": "Low",
-              "tone": "info"
-            },
-            {
-              "label": "Next review",
-              "value": "Dec 20"
-            }
-          ],
-          "columns": 1
-        },
-        {
-          "type": "rows",
-          "title": "Review checklist status",
-          "items": [
-            {
-              "title": "Brand colors",
-              "meta": "Dec 14",
-              "status": {
-                "label": "Done",
-                "tone": "success"
-              }
-            },
-            {
-              "title": "Mobile layout",
-              "meta": "Dec 15",
-              "detail": "Hero wraps at 360 px",
-              "status": {
-                "label": "In review",
-                "tone": "warning"
-              }
-            },
-            {
-              "title": "Pricing table",
-              "meta": "Dec 18",
-              "status": {
-                "label": "Blocked",
-                "tone": "danger"
-              }
-            },
-            {
-              "title": "Legal copy",
-              "meta": "Dec 19",
-              "status": {
-                "label": "Queued",
-                "tone": "info"
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "type": "timeline",
-      "id": "timeline",
-      "eyebrow": "Timeline",
-      "nav": false,
-      "title": "Plan and milestones",
-      "text": "Example data. Bars take ISO dates; an item with only a start date becomes a milestone. `today` draws the dashed marker.",
-      "today": "2026-12-16",
-      "items": [
-        {
-          "label": "Discovery",
-          "start": "2026-12-01",
-          "end": "2026-12-12",
-          "tone": "success",
-          "detail": "Interviews"
-        },
-        {
-          "label": "Concept round",
-          "start": "2026-12-08",
-          "end": "2026-12-19",
-          "tone": "accent"
-        },
-        {
-          "label": "Review with team",
-          "start": "2026-12-20",
-          "tone": "warning"
-        },
-        {
-          "label": "Build",
-          "start": "2026-12-22",
-          "end": "2027-01-23",
-          "tone": "accent"
-        },
-        {
-          "label": "Launch",
-          "start": "2027-01-26",
-          "tone": "danger"
-        }
       ]
     },
     {
       "type": "diagram",
-      "id": "flow",
-      "eyebrow": "Diagram",
-      "nav": false,
-      "title": "How a change reaches the site",
-      "text": "Example data. Nodes lay out automatically from the edges; `direction` is horizontal or vertical. Node kinds: default, terminal, decision, person, accent.",
-      "direction": "horizontal",
+      "id": "architecture",
+      "eyebrow": "Architecture",
+      "title": "Target architecture",
+      "direction": "vertical",
       "nodes": [
         {
-          "id": "edit",
-          "label": "Edit content.json",
-          "detail": "Add images to assets/",
-          "kind": "terminal"
+          "id": "core-modules",
+          "label": "Core.modules",
+          "detail": "Products, industries, system modules"
         },
         {
-          "id": "push",
-          "label": "Push to main",
-          "detail": "git push"
-        },
-        {
-          "id": "ok",
-          "label": "Build passes?",
-          "detail": "python3 build.py",
-          "kind": "decision"
-        },
-        {
-          "id": "fix",
-          "label": "Fix the error",
-          "detail": "Message names the section",
-          "kind": "person"
-        },
-        {
-          "id": "live",
-          "label": "Live on Pages",
-          "detail": "github.io link to share",
+          "id": "core-features",
+          "label": "Core.features",
+          "detail": "parentId tree, slug, hasOwnPermissions, docs",
           "kind": "accent"
+        },
+        {
+          "id": "tenant-overrides",
+          "label": "Tenant overrides (accountKey)",
+          "detail": "Customer modules & custom features"
+        },
+        {
+          "id": "tenant-rbac",
+          "label": "Tenant RBAC",
+          "detail": "roles & rolePermissionSelections"
+        },
+        {
+          "id": "code-folders",
+          "label": "Repo feature folders",
+          "detail": "modules/{space}/{module}/features/{slug}/"
+        },
+        {
+          "id": "cs-catalog",
+          "label": "CS productFeatures",
+          "detail": "Linked via coreFeatureKey for Enterprise"
         }
       ],
       "edges": [
         {
-          "from": "edit",
-          "to": "push"
+          "from": "core-modules",
+          "to": "core-features",
+          "label": "moduleId / moduleKey"
         },
         {
-          "from": "push",
-          "to": "ok"
+          "from": "core-features",
+          "to": "tenant-rbac",
+          "label": "hasOwnPermissions = true"
         },
         {
-          "from": "ok",
-          "to": "live",
-          "label": "yes"
+          "from": "core-features",
+          "to": "tenant-overrides",
+          "label": "accountKey override"
         },
         {
-          "from": "ok",
-          "to": "fix",
-          "label": "no"
-        }
-      ]
-    },
-    {
-      "type": "steps",
-      "id": "steps",
-      "eyebrow": "Steps",
-      "nav": false,
-      "title": "Numbered steps",
-      "text": "Steps take a title and optional detail.",
-      "items": [
-        {
-          "title": "Create a repo from the template",
-          "detail": "Use **Use this template**, public visibility."
+          "from": "core-features",
+          "to": "code-folders",
+          "label": "derived by slug + CI"
         },
         {
-          "title": "Edit content.json",
-          "detail": "Start by deleting the sections you don't need."
-        },
-        {
-          "title": "Add your images to assets/",
-          "detail": "Reference them as `assets/your-file.png`."
-        },
-        {
-          "title": "Push and share the link"
-        }
-      ]
-    },
-    {
-      "type": "grid",
-      "id": "lists",
-      "eyebrow": "Lists",
-      "nav": false,
-      "title": "Bullet, numbered and checklist",
-      "columns": 3,
-      "sections": [
-        {
-          "type": "list",
-          "style": "bullet",
-          "title": "Bullets",
-          "items": [
-            "Hero copy is final",
-            "Prices come from the live site",
-            "Logos are placeholders"
-          ]
-        },
-        {
-          "type": "list",
-          "style": "number",
-          "title": "Numbered",
-          "items": [
-            "Pick a hero",
-            "Pick a line style",
-            "Pick a palette"
-          ]
-        },
-        {
-          "type": "list",
-          "style": "check",
-          "title": "Checklist (clickable)",
-          "items": [
-            {
-              "text": "Brand colors approved",
-              "done": true
-            },
-            {
-              "text": "Mobile layout checked",
-              "done": true
-            },
-            {
-              "text": "Legal copy reviewed",
-              "done": false
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "type": "proscons",
-      "id": "proscons",
-      "eyebrow": "Pros and cons",
-      "nav": false,
-      "title": "Option C: dark and premium",
-      "pros_heading": "For",
-      "cons_heading": "Against",
-      "pros": [
-        "Feels like a developer product",
-        "Product UI stands out on black",
-        "Fewer competing accent colors"
-      ],
-      "cons": [
-        "Harder to print",
-        "Needs new brand photography",
-        "Lower contrast for long text if rushed"
-      ]
-    },
-    {
-      "type": "code",
-      "id": "code",
-      "eyebrow": "Code",
-      "nav": false,
-      "title": "Code block with copy button",
-      "filename": "content.json",
-      "language": "json",
-      "code": "{\n  \"type\": \"metrics\",\n  \"items\": [\n    { \"label\": \"Open questions\", \"value\": \"6\", \"tone\": \"warning\" }\n  ]\n}",
-      "caption": "Any text works: shell commands, SQL, config, logs."
-    },
-    {
-      "type": "media",
-      "id": "media",
-      "eyebrow": "Media",
-      "nav": false,
-      "title": "Image and video gallery",
-      "text": "One image, or `items` for a gallery. Video files (.mp4, .webm) get playback controls.",
-      "columns": 3,
-      "ratio": "16/10",
-      "items": [
-        {
-          "src": "assets/example/option-a.svg",
-          "alt": "Option A placeholder",
-          "caption": "Option A hero",
-          "href": "assets/example/option-a.svg"
-        },
-        {
-          "src": "assets/example/option-b.svg",
-          "alt": "Option B placeholder",
-          "caption": "Option B hero"
-        },
-        {
-          "src": "assets/example/clip.mp4",
-          "caption": "Example video clip",
-          "type": "video"
-        }
-      ]
-    },
-    {
-      "type": "embed",
-      "id": "live",
-      "eyebrow": "Live HTML",
-      "nav": "Live",
-      "title": "An embedded live page",
-      "text": "Point src at any HTML file in assets/ or any public URL that allows embedding.",
-      "src": "assets/example/live-demo.html",
-      "height": 420,
-      "caption": "assets/example/live-demo.html"
-    },
-    {
-      "type": "accordion",
-      "id": "faq",
-      "eyebrow": "FAQ",
-      "nav": "FAQ",
-      "title": "Questions and answers",
-      "items": [
-        {
-          "q": "Can anyone with the link open this?",
-          "a": "Yes. There is no login. Pages carry noindex and `robots.txt` blocks crawlers, but the link is not secret.",
-          "open": true
-        },
-        {
-          "q": "Why must the repo be public?",
-          "a": "GitHub Pages only works on public repositories on the current plan."
-        },
-        {
-          "q": "Can I add my own section type?",
-          "a": [
-            "Add a function to `build.py` and register it in `RENDER`.",
-            "It must return an HTML string."
-          ]
-        }
-      ]
-    },
-    {
-      "type": "links",
-      "id": "links",
-      "eyebrow": "Links",
-      "nav": false,
-      "title": "Link cards",
-      "columns": 3,
-      "items": [
-        {
-          "title": "Design brief (example)",
-          "site": "Notion",
-          "date": "Dec 4, 2026",
-          "href": "https://example.com/brief"
-        },
-        {
-          "title": "Reference site",
-          "site": "example.com",
-          "note": "Hairline rules and mono labels.",
-          "href": "https://example.com/reference"
-        },
-        {
-          "title": "Analytics export",
-          "site": "Sheets",
-          "date": "Dec 10, 2026",
-          "href": "https://example.com/export"
-        }
-      ]
-    },
-    {
-      "type": "links",
-      "id": "sources",
-      "eyebrow": "Sources",
-      "nav": false,
-      "title": "Sources and footnotes",
-      "style": "list",
-      "items": [
-        {
-          "title": "Vendor pricing page, Northwind (example)",
-          "site": "example.com",
-          "date": "retrieved Dec 14, 2026",
-          "href": "https://example.com/northwind"
-        },
-        {
-          "title": "Uptime report Q3 (example)",
-          "site": "example.com",
-          "date": "retrieved Dec 14, 2026",
-          "href": "https://example.com/uptime"
+          "from": "core-features",
+          "to": "cs-catalog",
+          "label": "coreFeatureKey sync"
         }
       ]
     },
     {
       "type": "text",
-      "id": "next",
-      "eyebrow": "Next steps",
+      "toc": false,
       "nav": false,
-      "title": "What happens next",
       "paragraphs": [
-        "Reply in the thread with the numbers you like. We will combine them into one direction for the next round."
-      ],
-      "bullets": [
-        "Pick a hero",
-        "Pick a line style",
-        "Flag anything that feels off-brand"
+        "Platform `modules` and `features` move from per-tenant copies (`databaseTarget: \"account\"`) into Core (`databaseTarget: \"core\"`), reusing the `master-catalog.ts` pattern already established for `Core.models`. Tenant-specific additions such as customer modules (`provision-customer-module.ts`, e.g. a customer's `scenes` module) and runtime-generated model screens remain scoped by `accountKey` so tenant overrides take precedence without duplicating the platform catalog across every database.",
+        "Field ownership is split explicitly so code migrations and non-developer catalog edits never overwrite each other: migrations own structural and RBAC fields (`key`, `slug`, `moduleKey`, `parentId`, `hasOwnPermissions`, `moduleType`), while the future Enterprise Admin UI owns product and documentation fields (`description`, `longDescription`, `lifecycleStatus`, `visibility`, `commercialType`, `docsUrl`, `figmaUrl`, `owner`)."
       ]
+    },
+    {
+      "type": "table",
+      "id": "schema",
+      "eyebrow": "Data model",
+      "title": "Data model & schema additions",
+      "text": "**Core.modules additions**",
+      "columns": [
+        "Field",
+        "Type",
+        "Owner",
+        "Purpose"
+      ],
+      "rows": [
+        [
+          "`moduleType`",
+          "lookup (`feature` | `industry` | `system` | `customer`)",
+          "Migration",
+          "Enforces architectural dependency rules"
+        ],
+        [
+          "`commercialType`",
+          "enum (`product` | `add-on` | `platform` | `internal`)",
+          "Admin UI",
+          "Marks sellable products without bending dependency rules"
+        ],
+        [
+          "`slug`",
+          "string (kebab-case, unique)",
+          "Migration",
+          "Matches module folder name (e.g. `customer-success`)"
+        ],
+        [
+          "`lifecycleStatus`",
+          "enum (`planned` | `in-development` | `beta` | `live` | `deprecated` | `retired`)",
+          "Admin UI",
+          "Tracks product maturity for sales and ops"
+        ],
+        [
+          "`visibility`",
+          "enum (`internal` | `customer` | `sales-marketing`)",
+          "Admin UI",
+          "Controls what appears in customer and sales docs"
+        ],
+        [
+          "`description`",
+          "string / markdown",
+          "Admin UI",
+          "Plain-English product summary"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "toc": false,
+      "nav": false,
+      "paragraphs": [
+        "`modules/PLATFORM_SPACES.md` already defines the `features` space as Feature Modules / Products. Standardizing `moduleType` for dependency rules while adding `commercialType` lets every sellable module (`sales`, `marketing`, `finance`, `customer-success`, or future industry modules) act directly as the product record without colliding with the tenant Sales CRM `products` model."
+      ]
+    },
+    {
+      "type": "table",
+      "toc": false,
+      "nav": false,
+      "text": "**Core.features additions**",
+      "columns": [
+        "Field",
+        "Type",
+        "Owner",
+        "Purpose"
+      ],
+      "rows": [
+        [
+          "`key`",
+          "string (unique, existing `<moduleKey>-<name>`)",
+          "Migration",
+          "Immutable RBAC identifier; never stripped or renamed"
+        ],
+        [
+          "`slug`",
+          "string (unprefixed kebab-case, unique per module)",
+          "Migration",
+          "Drives derived code path and clean URLs"
+        ],
+        [
+          "`parentId` / `parentFeatureKey`",
+          "string (24-char hex) / string",
+          "Migration",
+          "Already exists on model; organizes child features under parents"
+        ],
+        [
+          "`hasOwnPermissions`",
+          "boolean",
+          "Migration",
+          "`true` generates `{key}-{action}` permissions; `false` inherits parent"
+        ],
+        [
+          "`lifecycleStatus`",
+          "enum (`planned` | `in-development` | `beta` | `live` | `deprecated` | `retired`)",
+          "Admin UI",
+          "Replaces ad-hoc Notion status tracking"
+        ],
+        [
+          "`visibility`",
+          "enum (`internal` | `customer` | `sales-marketing`)",
+          "Admin UI",
+          "Keeps system plumbing out of customer catalogs"
+        ],
+        [
+          "`description` / `longDescription`",
+          "string / markdown",
+          "Admin UI",
+          "Sales-ready summary and detailed documentation"
+        ],
+        [
+          "`docsUrl` / `figmaUrl` / `owner`",
+          "string",
+          "Admin UI",
+          "Links to designs, specs, and product owner"
+        ],
+        [
+          "`surfaceInModules[]`",
+          "string[] (optional module keys)",
+          "Admin UI",
+          "Surfaces shared platform capabilities under product sheets"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "toc": false,
+      "nav": false,
+      "paragraphs": [
+        "Every record in `Core.features` is simply a feature in a `parentId` hierarchy—there is no separate `featureKind` enum. The hard rule for `hasOwnPermissions` is whether an account admin would ever need to grant or revoke access independently of the parent feature. If yes, `hasOwnPermissions` is `true` and RBAC generates `{key}-{action}` permissions; if no, it is `false` and inherits its parent's permissions."
+      ]
+    },
+    {
+      "type": "text",
+      "id": "examples",
+      "eyebrow": "Examples",
+      "title": "Concrete record examples",
+      "paragraphs": [
+        "Below is how the Sales product module, a permissioned parent feature (`sales-leads`), a child feature inheriting permissions (`sales-lead-scoring`), and the Customer Success linkage look under this model."
+      ]
+    },
+    {
+      "type": "code",
+      "toc": false,
+      "nav": false,
+      "text": "**1. Product module (Core.modules)**",
+      "filename": "Core.modules · sales",
+      "language": "json",
+      "code": "{\n  \"key\": \"sales\",\n  \"slug\": \"sales\",\n  \"name\": \"Sales\",\n  \"platformSpaceKey\": \"features\",\n  \"moduleType\": \"feature\",\n  \"commercialType\": \"product\",\n  \"lifecycleStatus\": \"live\",\n  \"visibility\": \"customer\",\n  \"description\": \"CRM, pipeline, quoting, forecasting, and sales operations.\"\n}"
+    },
+    {
+      "type": "code",
+      "toc": false,
+      "nav": false,
+      "text": "**2. Parent feature with own RBAC (Core.features)**",
+      "filename": "Core.features · sales-leads",
+      "language": "json",
+      "code": "{\n  \"key\": \"sales-leads\",\n  \"slug\": \"leads\",\n  \"name\": \"Leads\",\n  \"moduleKey\": \"sales\",\n  \"parentId\": null,\n  \"hasOwnPermissions\": true,\n  \"lifecycleStatus\": \"live\",\n  \"visibility\": \"customer\",\n  \"description\": \"Lead capture, qualification, sources, tags, and lifecycle tracking.\"\n}",
+      "caption": "Keeps `sales-leads-view`, `sales-leads-create`, `sales-leads-edit`, and `sales-leads-delete` unchanged across all 1,394 code references and existing tenant `rolePermissionSelections`. Derived code path is `modules/modules/features/sales/features/leads/` (optional when a feature is purely model-driven CRUD)."
+    },
+    {
+      "type": "code",
+      "toc": false,
+      "nav": false,
+      "text": "**3. Child feature inheriting permissions (Core.features)**",
+      "filename": "Core.features · sales-lead-scoring",
+      "language": "json",
+      "code": "{\n  \"key\": \"sales-lead-scoring\",\n  \"slug\": \"lead-scoring\",\n  \"name\": \"Lead Scoring\",\n  \"moduleKey\": \"sales\",\n  \"parentId\": \"<sales-leads-id>\",\n  \"parentFeatureKey\": \"sales-leads\",\n  \"hasOwnPermissions\": false,\n  \"lifecycleStatus\": \"live\",\n  \"visibility\": \"customer\",\n  \"description\": \"Automated scoring rules and grade calculation across leads.\"\n}",
+      "caption": "Generates no extra RBAC checkboxes today (inherits `sales-leads-*`), and derives its code path directly to `modules/modules/features/sales/features/lead-scoring/`. Flipping `hasOwnPermissions` to `true` later grants it independent RBAC without changing tables or keys."
+    },
+    {
+      "type": "code",
+      "toc": false,
+      "nav": false,
+      "text": "**4. Customer Success linkage (productModules & productFeatures)**",
+      "filename": "customer-success-linkage",
+      "language": "typescript",
+      "code": "// Enterprise ingest tenant (dogfooded Customer Success)\nproductModules:  { key: \"sales\",        coreModuleKey: \"sales\" }\nproductFeatures: { key: \"lead-scoring\", coreFeatureKey: \"sales-lead-scoring\" }\n\n// Customer tenants using Enterprise CS for their own SaaS products\nproductModules:  { key: \"acme-core\",    coreModuleKey: null }\nproductFeatures: { key: \"acme-billing\", coreFeatureKey: null }"
+    },
+    {
+      "type": "text",
+      "id": "code-alignment",
+      "eyebrow": "Code alignment",
+      "title": "Code folder alignment & CI rules",
+      "paragraphs": [
+        "Instead of storing `codePaths[]` pointers that drift over time, code paths are derived strictly from three keys on the record: `modules/modules/{platformSpaceKey}/{moduleSlug}/features/{feature.slug}/`. Keeping `feature.key` prefixed avoids 5 immediate key collisions (`accounts`, `components`, `employees`, `segments`, `settings`), 3 module-key collisions (`settings`, `forms`, `notifications`), and tenant RBAC rewrites."
+      ]
+    },
+    {
+      "type": "list",
+      "toc": false,
+      "nav": false,
+      "style": "bullet",
+      "items": [
+        "CI Rule 1: Every folder under `modules/modules/{space}/{module}/features/<dir>/` must match a `Core.features` record with that `moduleKey` and `slug === <dir>`.",
+        "CI Rule 2: A `Core.features` record does not require a code folder if it is purely data-model or UI driven—no empty boilerplate folders.",
+        "CI Rule 3: `feature.slug` must be unprefixed kebab-case, unique within its module, and never repeat `moduleSlug`."
+      ]
+    },
+    {
+      "type": "table",
+      "toc": false,
+      "nav": false,
+      "text": "**Prefixed code folders to rename (14 of 139)**",
+      "caption": "125 of 139 folders are already unprefixed; renaming these 14 (plus camelCase `workflowStatusPipelines`) completes full convention alignment.",
+      "columns": [
+        "Current path",
+        "Target path"
+      ],
+      "rows": [
+        [
+          "`features/billing/features/billing-catalog`",
+          "`billing/features/catalog`"
+        ],
+        [
+          "`features/marketing/features/marketing-analytics`",
+          "`marketing/features/analytics`"
+        ],
+        [
+          "`features/marketing/features/marketing-credits`",
+          "`marketing/features/credits`"
+        ],
+        [
+          "`features/marketing/features/marketing-email-analytics`",
+          "`marketing/features/email-analytics`"
+        ],
+        [
+          "`features/sales/features/sales-activities`",
+          "`sales/features/activities`"
+        ],
+        [
+          "`features/sales/features/sales-forecasting-analytics`",
+          "`sales/features/forecasting-analytics`"
+        ],
+        [
+          "`features/sales/features/sales-pipelines`",
+          "`sales/features/pipelines`"
+        ],
+        [
+          "`features/sales/features/sales-projection`",
+          "`sales/features/projection`"
+        ],
+        [
+          "`features/sales/features/sales-reports`",
+          "`sales/features/reports`"
+        ],
+        [
+          "`system/cache/features/cache-admin`",
+          "`cache/features/admin`"
+        ],
+        [
+          "`system/cache/features/cache-definitions`",
+          "`cache/features/definitions`"
+        ],
+        [
+          "`system/cache/features/cache-runtime`",
+          "`cache/features/runtime`"
+        ],
+        [
+          "`system/system/features/system-api-routes`",
+          "`system/features/api-routes`"
+        ],
+        [
+          "`system/workflow/features/workflow-engine`",
+          "`workflow/features/engine`"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "id": "system-cleanup",
+      "eyebrow": "Boundaries",
+      "title": "System vs. product module cleanup",
+      "paragraphs": [
+        "The architectural boundary is straightforward: `system` owns generic engines, transport providers, and cross-cutting primitives (`send-email`, `agent-runtime`, `vendor-sync-engine`, `reporting`, `workflow-engine`, `authorization`, `cache`), while `features` product modules own domain workflows and customer-facing concepts. Shared engines that customers expect on product sheets (such as reporting, workflows, or CSV import) stay in `system` and surface via `visibility: \"customer\"` or `surfaceInModules[]`."
+      ]
+    },
+    {
+      "type": "table",
+      "toc": false,
+      "nav": false,
+      "columns": [
+        "System module",
+        "Misplaced items",
+        "Proposed cleanup"
+      ],
+      "rows": [
+        [
+          "`communications`",
+          "`campaigns`, `campaignEmails`, `emailTemplates`, `emailSnapshots`, `segments`, `email-analytics`, `referrals`, `conversations`, `email-drafts`",
+          "Split Marketing campaign/segment/template features into `marketing` (eliminating `segments` duplication) and CRM workflows into `sales`; leave email transport, sending domains, compliance, Gmail, and Slack providers in `system/communications`."
+        ],
+        [
+          "`ui`",
+          "`ui-supportTickets`",
+          "Move to `customer-service` or `customer-success`."
+        ],
+        [
+          "`ai`",
+          "`support-ticket-automation` (and review `agent-training`)",
+          "Move support ticket automation to `customer-service`; keep `agent-runtime`, `text-completion`, and `image-generation` in `system/ai`."
+        ],
+        [
+          "`integrations`",
+          "`scene-processing`",
+          "Move out of `system/integrations` to the customer or industry module that owns it."
+        ],
+        [
+          "`notifications`",
+          "`task-reminders`",
+          "Move domain reminder logic to product modules; keep `send-notification` and `notification-scheduling` in `system/notifications`."
+        ],
+        [
+          "`intelligence` & `identity`",
+          "`onboarding`; `identity-employees` / `identity-contractors`",
+          "Review product onboarding placement and reconcile `identity-employees` vs. `finance-employees`."
+        ]
+      ]
+    },
+    {
+      "type": "steps",
+      "id": "rollout",
+      "eyebrow": "Rollout",
+      "title": "Phased rollout & Notion retirement",
+      "items": [
+        {
+          "title": "Phase 1 — Data hygiene & Core catalog schema",
+          "detail": "Fix existing DB hygiene issues (10 features storing raw status ObjectIds instead of keys, 3 orphan permission keys with no feature record, missing `platformSpaceKey` on `developers`, and ~77 stale preserved files in `modules/db/reference`). Add the new fields to `Core.modules` and `Core.features`."
+        },
+        {
+          "title": "Phase 2 — Promote platform catalog to Core",
+          "detail": "Switch `modules` and `features` to `databaseTarget: \"core\"` following `modules/shared/master-catalog.ts`, supporting `accountKey`-scoped tenant overrides for customer modules (such as a customer's `scenes` module) and runtime-generated screens. Update tenant RBAC resolution to read platform metadata from Core."
+        },
+        {
+          "title": "Phase 3 — Convention alignment & CI guardrails",
+          "detail": "Backfill `Core.features` records for every existing code feature folder, rename the 14 hyphen-prefixed code folders (plus `workflowStatusPipelines`) to clean unprefixed kebab-case slugs, and enable the CI check enforcing `modules/modules/{space}/{moduleSlug}/features/{slug}/`."
+        },
+        {
+          "title": "Phase 4 — System vs. product module cleanup",
+          "detail": "Move or split misplaced product features out of `system` (`communications` campaigns/segments/referrals, `ui-supportTickets`, `ai/support-ticket-automation`, `integrations/scene-processing`, `notifications/task-reminders`) into their owning product or customer modules."
+        },
+        {
+          "title": "Phase 5 — Enterprise Admin UI, CS sync & Notion retirement",
+          "detail": "Seed descriptions and V1 statuses from the Notion V1 Requirements page into Core, wire `enterprise-os-catalog.ts` to sync Enterprise's Customer Success `productModules` and `productFeatures` from Core, ship Administration → Products / Features screens (editing UI-owned fields directly in Core), and freeze Notion as read-only."
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "toc": false,
+      "nav": false,
+      "tone": "warning",
+      "lead": "Prerequisite for retiring Notion:",
+      "text": "Do not freeze Notion until Phase 5 delivers an Enterprise Admin UI where non-developers can edit `description`, `longDescription`, `lifecycleStatus`, and product visibility directly in Core, with exportable sales and marketing feature views."
     }
   ]
 }
