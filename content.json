@@ -455,6 +455,14 @@
       ]
     },
     {
+      "type": "callout",
+      "toc": false,
+      "nav": false,
+      "tone": "success",
+      "lead": "Locked edge-case key defaults (Phase 3):",
+      "text": "The unprefixed `billing` feature key becomes `billing-core`. The custom permission key `email-drafts-send-as` becomes `communications-emailDrafts-sendAs`. Both are locked in advance so the Phase 3 key/permission migration never stalls mid-flight."
+    },
+    {
       "type": "text",
       "id": "system-cleanup",
       "eyebrow": "Boundaries",
@@ -540,6 +548,201 @@
       "tone": "warning",
       "lead": "Prerequisite for retiring Notion:",
       "text": "Do not freeze Notion until Phase 5 delivers an Enterprise Admin UI where non-developers can edit `description`, `longDescription`, `lifecycleStatus`, and product visibility directly in Core, with exportable sales and marketing feature views."
+    },
+    {
+      "type": "text",
+      "id": "execution",
+      "eyebrow": "Execution",
+      "title": "Execution Plan, Parallelization & Buildout Optimizations",
+      "paragraphs": [
+        "This plan sequences the five rollout phases above into a serialized foundation followed by two parallel lanes, with six optimizations that compress the wall-clock ETA from 1.5–2.5 weeks to ~5–8 days.",
+        "Phase numbering here follows the rollout section: Phase 1 covers the foundation (Core schemas and promoting the platform catalog to Core), Phase 2 is the Enterprise Admin UI and Enterprise CS `productFeatures` sync, and Phase 5 is the Notion doc backfill and cutover."
+      ]
+    },
+    {
+      "type": "diagram",
+      "toc": false,
+      "nav": false,
+      "direction": "horizontal",
+      "text": "**Parallel lane architecture**",
+      "nodes": [
+        {
+          "id": "p1",
+          "label": "Phase 1 · Foundation",
+          "detail": "Serialized first: Core schemas, master-catalog Core + accountKey overrides, split ownership, backfill + dual-read",
+          "kind": "accent"
+        },
+        {
+          "id": "a2",
+          "label": "Lane A · Phase 2",
+          "detail": "Admin UI + Enterprise CS productFeatures sync (after Phase 1 merges)"
+        },
+        {
+          "id": "a5",
+          "label": "Lane A · Phase 5",
+          "detail": "Notion doc backfill & cutover"
+        },
+        {
+          "id": "b0",
+          "label": "Lane B · Phase 3 prep",
+          "detail": "Starts immediately, parallel with Phase 1: warn-mode CI validator + rename codemod"
+        },
+        {
+          "id": "b3",
+          "label": "Lane B · Phase 3",
+          "detail": "Module-scoped camelCase rename PRs + key/permission migration"
+        },
+        {
+          "id": "b4",
+          "label": "Lane B · Phase 4",
+          "detail": "system vs. product module cleanup"
+        },
+        {
+          "id": "bs",
+          "label": "Lane B · Strict CI",
+          "detail": "Flip CI validator to --strict"
+        }
+      ],
+      "edges": [
+        {
+          "from": "p1",
+          "to": "a2",
+          "label": "after merge"
+        },
+        {
+          "from": "a2",
+          "to": "a5"
+        },
+        {
+          "from": "b0",
+          "to": "b3",
+          "label": "right after Phase 1"
+        },
+        {
+          "from": "p1",
+          "to": "b3"
+        },
+        {
+          "from": "b3",
+          "to": "b4"
+        },
+        {
+          "from": "b4",
+          "to": "bs"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "toc": false,
+      "nav": false,
+      "columns": [
+        "Track",
+        "Starts",
+        "Sequence"
+      ],
+      "rows": [
+        [
+          "**Phase 1 — Foundation** (serialized first)",
+          "Day 1",
+          "Core schemas; `master-catalog.ts` Core + `accountKey` overrides; split field ownership; backfill migration + dual-read fallback."
+        ],
+        [
+          "**Lane A — UI & Data**",
+          "As soon as Phase 1 merges",
+          "Phase 2 (Admin UI + Enterprise CS `productFeatures` sync) → Phase 5 (Notion doc backfill & cutover)."
+        ],
+        [
+          "**Lane B — Codebase & RBAC Alignment**",
+          "Immediately, in parallel with Phase 1",
+          "Phase 3 prep (warn-mode CI validator + deterministic module-scoped rename codemod) → Phase 3 module-scoped `camelCase` rename PRs + key/permission migration → Phase 4 (`system` vs. product module cleanup) → flip CI to `--strict`."
+        ]
+      ]
+    },
+    {
+      "type": "steps",
+      "toc": false,
+      "nav": false,
+      "text": "**Six buildout optimizations** — compressing the total wall-clock ETA from 1.5–2.5 weeks down to ~5–8 days.",
+      "items": [
+        {
+          "title": "Launch Phase 3 CI validator & codemod in parallel with Phase 1",
+          "detail": "Zero file overlap; shaves 1–2 days off the critical path."
+        },
+        {
+          "title": "Deterministic AST + `git mv` codemod (`--module`, `--dry-run`) + warn-first CI",
+          "detail": "Reproducible, rebase-safe module-scoped PRs instead of a 2,000-file mega-PR; cuts Phase 3 to ~1 day."
+        },
+        {
+          "title": "Zero double-move for Phase 4 `system` features",
+          "detail": "Exclude misplaced `system` features from in-place Phase 3 renames so they land once, directly in their target `camelCase` home."
+        },
+        {
+          "title": "Dual-read fallback in Phase 1",
+          "detail": "Safe automatic fallback to the account DB when Core isn't seeded yet, so Phase 1 merges to `dev` immediately without blocking any environment or tenant."
+        },
+        {
+          "title": "Pre-locked edge-case key defaults",
+          "detail": "`billing` → `billing-core`; `email-drafts-send-as` → `communications-emailDrafts-sendAs`, so the Phase 3 migration never stalls mid-flight."
+        },
+        {
+          "title": "Automated Notion export → Core seed draft during Phase 2",
+          "detail": "Phase 5 cutover is ready the moment the Admin API lands."
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "toc": false,
+      "nav": false,
+      "text": "**Phase-by-phase PR breakdown & optimized ETAs**",
+      "columns": [
+        "Phase",
+        "Lane / timing",
+        "Optimized ETA",
+        "PRs"
+      ],
+      "rows": [
+        [
+          "Phase 1 — Foundation",
+          "Serialized first",
+          "2–3 days",
+          "3–4 PRs"
+        ],
+        [
+          "Phase 2 — Admin UI + Enterprise CS `productFeatures` sync",
+          "Lane A, parallel",
+          "2–3 days",
+          "2–3 PRs"
+        ],
+        [
+          "Phase 3 — camelCase renames + key/permission migration",
+          "Lane B, prep parallel with Phase 1, renames right after",
+          "~1–2 days post-prep",
+          "1 prep PR + 1 key/permission migration PR + 4–6 module-scoped rename PRs + 1 strict-CI PR"
+        ],
+        [
+          "Phase 4 — `system` vs. product module cleanup",
+          "Lane B, parallel per cluster",
+          "2–3 days",
+          "4–6 cluster PRs"
+        ],
+        [
+          "Phase 5 — Notion doc backfill & cutover",
+          "Lane A",
+          "1 day",
+          "Scripted backfill + cutover"
+        ]
+      ],
+      "caption": "Overall wall-clock ETA: **~5–8 days** with 2–4 parallel tracks."
+    },
+    {
+      "type": "callout",
+      "toc": false,
+      "nav": false,
+      "tone": "info",
+      "lead": "Hourly progress & optimization cadence:",
+      "text": "Progress (% overall, % per lane, phase status, phase/lane/overall ETAs) and active optimization execution are reported every hour on the hour."
     }
   ]
 }
